@@ -1,0 +1,12 @@
+{
+  "name": "secure-password-generator-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "安全密码生成器浏览器扩展（Manifest V3）",
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "icons": "python tools/make_icons.py",
+    "preview": "python -m http.server 8765"
+  }
+}

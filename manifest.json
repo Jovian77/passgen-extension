@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "安全密码生成器",
+  "short_name": "密码生成器",
+  "version": "1.0.0",
+  "description": "本地生成高强度随机密码：自定义长度与字符集、排除易混淆字符、强度评估、一键复制、自动保存设置。",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "安全密码生成器",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "secure-password-generator@local.extension",
+      "strict_min_version": "109.0"
+    }
+  }
+}

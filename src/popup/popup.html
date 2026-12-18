@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安全密码生成器</title>
+  <link rel="stylesheet" href="./popup.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M12 2 4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          <path d="m9 12 2.2 2.2L15.5 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <h1 class="brand-title">安全密码生成器</h1>
+      </div>
+      <span class="badge" title="密码仅在本机生成与保存，不会上传到任何服务器">
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" fill="currentColor"/></svg>
+        本地生成
+      </span>
+    </header>
+
+    <div class="error-banner" id="error-banner" role="alert" hidden>
+      <span id="error-banner-text"></span>
+      <button type="button" class="icon-btn" id="error-banner-close" aria-label="关闭错误提示">×</button>
+    </div>
+
+    <main class="main">
+      <!-- 生成的密码 -->
+      <section class="card" aria-labelledby="result-title">
+        <div class="card-head">
+          <h2 class="card-title" id="result-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 7a4 4 0 1 1 2.6 3.75L14 14.35V17h-3v-3.35l3.6-3.6A4 4 0 0 1 15 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/></svg>
+            生成的密码
+          </h2>
+          <label class="inline-check" title="更改选项时自动重新生成密码">
+            <input type="checkbox" id="auto-generate" />
+            <span>自动生成</span>
+          </label>
+        </div>
+
+        <div class="password-row">
+          <div
+            id="password-display"
+            class="password-display"
+            role="textbox"
+            aria-readonly="true"
+            aria-label="生成的密码"
+            tabindex="0"
+            spellcheck="false"
+          ></div>
+          <button type="button" class="icon-btn visibility-btn" id="toggle-visibility" aria-label="隐藏密码" aria-pressed="false" title="显示 / 隐藏密码">
+            <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" hidden><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4.2M6.3 6.4A17 17 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="copy-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span id="copy-btn-label">复制密码</span>
+          </button>
+          <button type="button" class="btn btn-accent" id="generate-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 11A8 8 0 1 0 18.3 16.5M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>重新生成</span>
+          </button>
+        </div>
+
+        <div class="strength">
+          <div class="strength-head">
+            <span class="strength-title">密码强度</span>
+            <span class="strength-label" id="strength-label">—</span>
+          </div>
+          <div class="strength-bar" role="progressbar" aria-label="密码强度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="strength-bar">
+            <div class="strength-fill level-weak" id="strength-fill" style="width: 0%"></div>
+          </div>
+          <div class="strength-meta">
+            <span id="strength-bits">熵值 — bit</span>
+            <span id="strength-crack">离线破解约 —</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 密码设置 -->
+      <section class="card" aria-labelledby="settings-title">
+        <h2 class="card-title" id="settings-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          密码设置
+        </h2>
+
+        <div class="preset-row">
+          <span class="field-label">快速预设</span>
+          <div class="preset-grid" id="preset-grid" role="group" aria-label="快速预设"></div>
+        </div>
+
+        <div class="length-row">
+          <label class="length-label" for="length-range">密码长度</label>
+          <input type="range" id="length-range" class="length-range" min="4" max="64" step="1" value="16" aria-label="密码长度滑块" />
+          <input type="number" id="length-number" class="length-number" min="4" max="64" step="1" value="16" inputmode="numeric" aria-label="密码长度（4 到 64）" />
+        </div>
+        <p class="field-error" id="length-error" role="alert" hidden></p>
+
+        <div class="charset-grid" role="group" aria-label="字符类型">
+          <label class="check-chip">
+            <input type="checkbox" id="opt-uppercase" checked />
+            <span class="chip-code">A-Z</span>
+            <span class="chip-desc">大写字母</span>
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" id="opt-lowercase" checked />
+            <span class="chip-code">a-z</span>
+            <span class="chip-desc">小写字母</span>
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" id="opt-numbers" checked />
+            <span class="chip-code">0-9</span>
+            <span class="chip-desc">数字</span>
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" id="opt-symbols" checked />
+            <span class="chip-code">!@#$</span>
+            <span class="chip-desc">特殊字符</span>
+          </label>
+        </div>
+
+        <label class="ambiguous-row" title="移除 0 O o 1 l I | 这类容易看错的字符">
+          <input type="checkbox" id="opt-ambiguous" />
+          <span class="ambiguous-text">
+            <span class="ambiguous-title">排除易混淆字符</span>
+            <span class="ambiguous-chars">0 O o 1 l I |</span>
+          </span>
+        </label>
+
+        <p class="charset-error" id="charset-error" role="alert" hidden>至少需要选择一种字符类型</p>
+      </section>
+
+      <!-- 最近生成 -->
+      <section class="card" aria-labelledby="history-title" id="history-section">
+        <div class="card-head history-head">
+          <h2 class="card-title" id="history-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            最近生成 <span class="history-count" id="history-count">(0)</span>
+          </h2>
+          <div class="history-actions">
+            <button type="button" class="link-btn" id="history-toggle" aria-expanded="false" aria-controls="history-body">展开</button>
+            <button type="button" class="link-btn link-danger" id="history-clear" hidden>清空</button>
+          </div>
+        </div>
+        <div id="history-body" hidden>
+          <ul class="history-list" id="history-list" aria-live="polite"></ul>
+          <p class="history-empty" id="history-empty">生成的密码副本保存在本地，不会上传</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>仅保存在当前浏览器 · 使用 Web Crypto 安全随机数</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>
